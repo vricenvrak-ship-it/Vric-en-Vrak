@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Vrik en Vrak — Boutique</title>
+<meta name="description" content="Catalogue type Shopify : trending auto, recherche, filtres, prix avec majoration.">
+<style>
+  :root{ --bg:#fff; --ink:#0F172A; --muted:#64748B; --line:#E5E7EB; --accent:#B2FF59; }
+  *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.6 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+  .wrap{max-width:1200px;margin-inline:auto;padding:24px}
+  header{display:flex;align-items:center;gap:16px;justify-content:space-between;padding:8px 0}
+  .brand{display:flex;gap:10px;align-items:center;font-weight:800;letter-spacing:.6px}
+  .cta{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .btn{appearance:none;border:1px solid var(--ink);background:var(--ink);color:#fff;padding:10px 14px;border-radius:999px;font-weight:700;text-decoration:none}
+  .btn.alt{background:transparent;color:var(--ink)}
+  .pill{display:inline-block;padding:6px 10px;border-radius:999px;background:rgba(178,255,89,.18);border:1px dashed rgba(178,255,89,.9);
+        font-size:12.5px;color:#14532D}
+  h1{font-size:40px;margin:4px 0 8px} h2{font-size:22px;margin:0 0 10px}
+  .muted{color:var(--muted)}
+  .filters{display:grid;grid-template-columns:1.2fr .9fr .9fr .9fr .9fr;gap:8px;align-items:center;margin:14px 0}
+  .filters input,.filters select{padding:10px;border:1px solid var(--line);border-radius:10px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+  .chip{border:1px solid var(--line);padding:6px 10px;border-radius:999px;cursor:pointer}
+  .chip.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+  .card{border:1px solid var(--line);border-radius:16px;padding:14px;background:#fff;display:flex;flex-direction:column;transition:.2s}
+  .card:hover{box-shadow:0 6px 24px rgba(0,0,0,.08);transform:translateY(-2px)}
+  .thumb{width:100%;height:180px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#f8fafc;display:flex;align-items:center;justify-content:center}
+  .title{font-weight:800;margin:10px 0 4px} .price{font-weight:800}
+  .actions{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap}
+  .row{display:flex;gap:12px;overflow:auto;padding:4px 2px}
+  .mini{min-width:240px;border:1px solid var(--line);border-radius:14px;padding:10px;background:#fff}
+  .mini .thumb{height:120px}
+  .count{font-size:13px;color:var(--muted);margin:6px 0 0}
+  .lang{display:flex;gap:8px;align-items:center}
+  .lang select{padding:8px 10px;border-radius:999px;border:1px solid var(--line);background:#fff}
+  .nosel{user-select:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">🛍️ <span>VRIK EN VRAK</span></div>
+    <nav class="cta">
+      <div class="lang">
+        <span id="langLabel">Langue</span>
+        <select id="langSelect" aria-label="Choisir la langue"></select>
+      </div>
+      <a class="btn alt" id="navWhatsApp" href="https://wa.me/262639762209" target="_blank" rel="noopener">WhatsApp</a>
+      <a class="btn alt" id="navEmail" href="mailto:vrikenvrak@gmail.com">Email</a>
+    </nav>
+  </header>
+
+  <section>
+    <span class="pill" id="slogan">Le vrik en vrak</span>
+    <h1 id="heroTitle">Des trucs cools, simples, et faciles à trouver.</h1>
+    <p class="muted" id="heroSub">Tu regardes, tu cliques, tu nous écris. Aussi simple que ça.</p>
+    <div class="cta" style="margin-top:12px">
+      <a class="btn accent" href="https://www.paypal.com/ncp/links/XTJ3W65H3MF8C" target="_blank" rel="noopener">
+        Payer par carte ou PayPal
+      </a>
+    </div>
+  </section>
+
+  <!-- Tendance / Trending -->
+  <section>
+    <h2 id="trendingTitle">Tendance aujourd’hui</h2>
+    <div id="trendingRow" class="row" aria-live="polite"></div>
+  </section>
+
+  <!-- Barre de recherche + filtres -->
+  <section class="nosel">
+    <h2 id="catalogHeading">Catalogue</h2>
+    <div class="filters">
+      <input id="q" type="search" placeholder="Recherche…" />
+      <input id="minP" type="number" step="0.01" placeholder="Prix min" />
+      <input id="maxP" type="number" step="0.01" placeholder="Prix max" />
+      <select id="sort">
+        <option value="trending">Tendance</option>
+        <option value="price_asc">Prix ↑</option>
+        <option value="price_desc">Prix ↓</option>
+        <option value="newest">Nouveaux</option>
+        <option value="name">Nom A→Z</option>
+      </select>
+      <button id="clear" class="btn alt" type="button">Effacer filtres</button>
+    </div>
+    <div id="tagChips" class="chips"></div>
+    <div class="count" id="resultCount"></div>
+  </section>
+
+  <!-- Grille produits -->
+  <section>
+    <div id="catalogGrid" class="grid" aria-live="polite"></div>
+    <p class="muted" id="catalogHint" style="margin-top:10px">
+      Pour modifier les produits : ouvre <code>catalog.csv</code> (Excel/Sheets), enregistre, redepose le dossier.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="contactHeading">Contact rapide</h2>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));">
+      <a class="btn" id="contactWhatsApp" href="https://wa.me/262639762209" target="_blank" rel="noopener">Écrire sur WhatsApp</a>
+      <a class="btn alt" id="contactEmail" href="mailto:vrikenvrak@gmail.com">Email</a>
+    </div>
+  </section>
+
+  <div class="footer" id="footer">© Vrik en Vrak</div>
+</div>
+
+<script>
+/* ==================== CONFIG ==================== */
+const PHONE = "262639762209";         // sans '+'
+const MAIL  = "vrikenvrak@gmail.com";
+const MARKUP = 0.10;                   // +10% majoration
+const DEFAULT_CURRENCY = "EUR";        // si colonne 'currency' absente
+
+/* ==================== I18N ==================== */
+const UI = {
+  fr:{ LANG:'Langue', SLOGAN:'Le vrik en vrak',
+    HERO_TITLE:'Des trucs cools, simples, et faciles à trouver.',
+    HERO_SUB:'Tu regardes, tu cliques, tu nous écris. Aussi simple que ça.',
+    TRENDING:'Tendance aujourd’hui', CATALOG:'Catalogue', SEARCH:'Recherche…',
+    MIN:'Prix min', MAX:'Prix max', CLEAR:'Effacer filtres',
+    SORT:'Trier', SORT_OPT:{trending:'Tendance',price_asc:'Prix ↑',price_desc:'Prix ↓',newest:'Nouveaux',name:'Nom A→Z'},
+    CONTACT:'Contact rapide', WHATS:'Écrire sur WhatsApp', EMAIL:'Email',
+    CSV_NOT:'CSV introuvable.', RESULTS:n=>`${n} résultat${n>1?'s':''}` , TAGS:'Catégories', BUY:'Payer par carte ou PayPal', EMPTY:'Aucun produit en ligne pour le moment.'
+  },
+  en:{ LANG:'Language', SLOGAN:'The “vrik en vrak”',
+    HERO_TITLE:'Cool, simple things, easy to find.',
+    HERO_SUB:'Browse, click, message us. As simple as that.',
+    TRENDING:'Trending today', CATALOG:'Catalog', SEARCH:'Search…',
+    MIN:'Min price', MAX:'Max price', CLEAR:'Clear filters',
+    SORT:'Sort', SORT_OPT:{trending:'Trending',price_asc:'Price ↑',price_desc:'Price ↓',newest:'Newest',name:'Name A→Z'},
+    CONTACT:'Quick contact', WHATS:'Message on WhatsApp', EMAIL:'Email',
+    CSV_NOT:'CSV not found.', RESULTS:n=>`${n} result${n>1?'s':''}`, TAGS:'Tags', BUY:'Pay by card or PayPal', EMPTY:'No products online yet.'
+  },
+  es:{ LANG:'Idioma', SLOGAN:'El “vrik en vrak”',
+    HERO_TITLE:'Cosas chulas y simples, fáciles de encontrar.',
+    HERO_SUB:'Mira, haz clic y escríbenos. Así de simple.',
+    TRENDING:'Tendencias de hoy', CATALOG:'Catálogo', SEARCH:'Buscar…',
+    MIN:'Precio mín', MAX:'Precio máx', CLEAR:'Limpiar filtros',
+    SORT:'Ordenar', SORT_OPT:{trending:'Tendencia',price_asc:'Precio ↑',price_desc:'Precio ↓',newest:'Novedades',name:'Nombre A→Z'},
+    CONTACT:'Contacto rápido', WHATS:'Escribir por WhatsApp', EMAIL:'Email',
+    CSV_NOT:'CSV no encontrado.', RESULTS:n=>`${n} resultado${n>1?'s':''}`, TAGS:'Etiquetas', BUY:'Pagar com cartão ou PayPal', EMPTY:'Ainda não há produtos online.', BUY:'Pagar con tarjeta o PayPal', EMPTY:'Todavía no hay productos en línea.'
+  },
+  pt:{ LANG:'Idioma', SLOGAN:'O “vrik en vrak”',
+    HERO_TITLE:'Coisas fixes e simples, fáceis de encontrar.',
+    HERO_SUB:'Vê, clica e fala connosco. Simples assim.',
+    TRENDING:'Em alta hoje', CATALOG:'Catálogo', SEARCH:'Pesquisar…',
+    MIN:'Preço mín', MAX:'Preço máx', CLEAR:'Limpar filtros',
+    SORT:'Ordenar', SORT_OPT:{trending:'Em alta',price_asc:'Preço ↑',price_desc:'Preço ↓',newest:'Recentes',name:'Nome A→Z'},
+    CONTACT:'Contacto rápido', WHATS:'Escrever no WhatsApp', EMAIL:'Email',
+    CSV_NOT:'CSV não encontrado.', RESULTS:n=>`${n} resultado${n>1?'s':''}`, TAGS:'Etiquetas'
+  },
+  ar:{ LANG:'اللغة', SLOGAN:'الڤريك إن ڤراك',
+    HERO_TITLE:'أشياء رائعة وبسيطة وسهلة الإيجاد.',
+    HERO_SUB:'تتصفح، تنقر، تراسلنا. ببساطة.',
+    TRENDING:'الأكثر رواجاً اليوم', CATALOG:'الكتالوج', SEARCH:'ابحث…',
+    MIN:'السعر الأدنى', MAX:'السعر الأقصى', CLEAR:'مسح الفلاتر',
+    SORT:'فرز', SORT_OPT:{trending:'رائج',price_asc:'السعر ↑',price_desc:'السعر ↓',newest:'الأحدث',name:'الاسم A→Z'},
+    CONTACT:'تواصل سريع', WHATS:'راسلنا على واتساب', EMAIL:'البريد',
+    CSV_NOT:'تعذر العثور على CSV.', RESULTS:n=>`${n} نتيجة`, TAGS:'وسوم'
+  }
+};
+const RTL = new Set(['ar','he','fa','ur']);
+const LOCALE = {fr:'fr-FR',en:'en-US',es:'es-ES',pt:'pt-PT',ar:'ar-AE'};
+
+function norm(code){ if(!code) return 'fr'; const c=code.toLowerCase(),b=c.split('-')[0]; return UI[c]?c:(UI[b]?b:'fr'); }
+let LANG = localStorage.getItem('vrik_lang') ? norm(localStorage.getItem('vrik_lang')) : norm(navigator.language);
+
+function t(key){ const p=UI[LANG]||UI.fr; var v = p[key]; if(v===undefined||v===null) v = UI.fr[key]; if(v===undefined||v===null) v = ''; return v; }
+function dir(){ return RTL.has(LANG)?'rtl':'ltr'; }
+function setLangUI(){
+  document.documentElement.lang = LANG; document.documentElement.dir = dir();
+  document.getElementById('langLabel').textContent = t('LANG');
+  document.getElementById('slogan').textContent = t('SLOGAN');
+  document.getElementById('heroTitle').textContent = t('HERO_TITLE');
+  document.getElementById('heroSub').textContent = t('HERO_SUB');
+  document.getElementById('trendingTitle').textContent = t('TRENDING');
+  document.getElementById('catalogHeading').textContent = t('CATALOG');
+  document.getElementById('q').placeholder = t('SEARCH'); document.getElementById('minP').placeholder = t('MIN');
+  document.getElementById('maxP').placeholder = t('MAX'); document.getElementById('clear').textContent = t('CLEAR');
+  document.getElementById('contactHeading').textContent = t('CONTACT');
+  document.getElementById('contactWhatsApp').textContent = t('WHATS'); document.getElementById('navWhatsApp').textContent = 'WhatsApp';
+  document.getElementById('contactEmail').textContent = t('EMAIL'); document.getElementById('navEmail').textContent = t('EMAIL');
+  // Fill language select
+const sel = document.getElementById('langSelect');
+sel.innerHTML = '';
+const LABELS = { fr:'Français', en:'English', es:'Español', pt:'Português', ar:'العربية' };
+Object.keys(UI).forEach(code => {
+  const o = document.createElement('option');
+  o.value = code;
+  o.textContent = LABELS[code] || code.toUpperCase();
+  sel.appendChild(o);
+});
+sel.value = LANG;
+sel.onchange = () => {
+  LANG = norm(sel.value);
+  try { localStorage.setItem('vrik_lang', LANG); } catch(e){}
+  setLangUI();
+  renderAll();
+};
+
+// Sort labels
+  const sort = document.getElementById('sort'); sort.innerHTML='';
+  const opts = UI[LANG].SORT_OPT;
+  Object.entries({trending:opts.trending,price_asc:opts.price_asc,price_desc:opts.price_desc,newest:opts.newest,name:opts.name})
+    .forEach(([val,lab])=>{ const o=document.createElement('option'); o.value=val; o.textContent=lab; sort.appendChild(o); });
+}
+
+const STATIC_PRODUCTS = [
+  { titre: "Grip phone Vrik", description: "Petit grip pour smartphone, pour mieux tenir ton tel et éviter les chutes.", base_price: "6.50", currency: "EUR", tags: "gadget,phone,fun", image: "", payment_link: "https://www.paypal.com/ncp/links/XTJ3W65H3MF8C", pin: "1", added_at: "2025-12-01", popularity: "70", searches: "40" },
+  { titre: "Support de téléphone pliable", description: "Support de bureau pliable pour maintenir ton smartphone pendant les vidéos, appels ou révisions.", base_price: "9.00", currency: "EUR", tags: "support,phone,bureau", image: "", payment_link: "https://www.paypal.com/ncp/links/XTJ3W65H3MF8C", pin: "1", added_at: "2025-12-01", popularity: "65", searches: "35" },
+  { titre: "Anneau magnétique pour smartphone", description: "Anneau qui se fixe au dos du téléphone ou de la coque, pratique pour tenir et accrocher ton tel.", base_price: "7.50", currency: "EUR", tags: "anneau,phone,magnet", image: "", payment_link: "https://www.paypal.com/ncp/links/XTJ3W65H3MF8C", pin: "0", added_at: "2025-12-02", popularity: "55", searches: "30" },
+  { titre: "Organiseur de câbles Vrik", description: "Kit de petits clips pour garder tes câbles bien rangés sur le bureau ou la table de nuit.", base_price: "5.50", currency: "EUR", tags: "cable,organisation,bureau", image: "", payment_link: "https://www.paypal.com/ncp/links/XTJ3W65H3MF8C", pin: "0", added_at: "2025-12-02", popularity: "50", searches: "25" },
+  { titre: "T-shirt Vrik noir unisexe", description: "T-shirt noir coupe unisexe, avec petit logo Vrik discret côté cœur.", base_price: "15.00", currency: "EUR", tags: "tshirt,street,unisex", image: "", payment_link: "https://www.paypal.com/ncp/links/XTJ3W65H3MF8C", pin: "1", added_at: "2025-12-03", popularity: "80", searches: "45" },
+  { titre: "Casquette Vrik minimaliste", description: "Casquette unisexe noire avec un léger accent vert, style simple qui va avec tout.", base_price: "12.00", currency: "EUR", tags: "casquette,street,unisex", image: "", payment_link: "https://www.paypal.com/ncp/links/XTJ3W65H3MF8C", pin: "1", added_at: "2025-12-03", popularity: "75", searches: "42" },
+  { titre: "Tote bag Vrik écru", description: "Grand tote bag écru pour tout embarquer : courses, cours, plage, boulot.", base_price: "8.00", currency: "EUR", tags: "tote,sac,eco", image: "", payment_link: "https://www.paypal.com/ncp/links/XTJ3W65H3MF8C", pin: "1", added_at: "2025-12-04", popularity: "70", searches: "38" },
+  { titre: "Porte-clés Vrik lumineux", description: "Petit porte-clés discret, avec une touche lumineuse ou réfléchissante pour repérer tes clés.", base_price: "5.00", currency: "EUR", tags: "porte-cles,accessoire,fun", image: "", payment_link: "https://www.paypal.com/ncp/links/XTJ3W65H3MF8C", pin: "0", added_at: "2025-12-04", popularity: "48", searches: "22" },
+  { titre: "Pack stickers Vrik", description: "Lot de stickers Vrik pour ton ordi, ton téléphone, ton skate ou ton carnet.", base_price: "4.00", currency: "EUR", tags: "stickers,deco,fun", image: "", payment_link: "https://www.paypal.com/ncp/links/XTJ3W65H3MF8C", pin: "0", added_at: "2025-12-05", popularity: "60", searches: "35" },
+  { titre: "Mini lampe LED d’ambiance", description: "Petite lampe LED d’ambiance, alimentée en USB, pour ton bureau ou ta table de nuit.", base_price: "9.50", currency: "EUR", tags: "lampe,led,deco", image: "", payment_link: "https://www.paypal.com/ncp/links/XTJ3W65H3MF8C", pin: "0", added_at: "2025-12-05", popularity: "58", searches: "28" }
+];
+
+/* ==================== CSV & DATA ==================== */
+function parseCSV(text){
+  const lines = text.trim().replace(/\r/g,'').split('\n');
+  const split = l => l.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map(s=>s.replace(/^"|"$/g,''));
+  const headers = split(lines.shift()).map(h=>h.trim());
+  return lines.filter(Boolean).map(l=>split(l)).map(row=>Object.fromEntries(headers.map((h,i)=>[h,row[i]||''])));
+}
+async function loadCSV(path){
+  const r = await fetch(path,{cache:'no-store'}); if(!r.ok) throw new Error('CSV not found');
+  return parseCSV(await r.text());
+}
+
+/* ==================== UTIL PRIX ==================== */
+function parseNumber(s){
+  if(!s) return NaN;
+  const x = String(s).replace(/[€$£,\s]/g,'').replace(',','.');
+  const n = parseFloat(x); return isFinite(n)?n:NaN;
+}
+function fmtPrice(n,curr){ try{ return new Intl.NumberFormat(LOCALE[LANG]||'fr-FR',{style:'currency',currency:curr||DEFAULT_CURRENCY}).format(n); }catch{ return (n.toFixed? n.toFixed(2):n)+' '+(curr||DEFAULT_CURRENCY); }}
+
+/* ==================== STATE ==================== */
+let PRODUCTS = [];   // catalog brut
+let FILTER = { q:'', tags:new Set(), min:null, max:null, sort:'trending' };
+
+/* ==================== RENDER ==================== */
+function placeholderSVG(title){
+  const clean = (title||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const gid = Math.random().toString(36).slice(2);
+  return `<svg viewBox="0 0 320 200" preserveAspectRatio="none">
+    <defs><linearGradient id="g${gid}" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#0F172A"/><stop offset="1" stop-color="#334155"/></linearGradient></defs>
+    <rect x="0" y="0" width="320" height="200" fill="url(#g${gid})"/>
+    <rect x="0" y="140" width="320" height="60" fill="#B2FF59"/>
+    <text x="160" y="120" text-anchor="middle" fill="#FFFFFF" font-size="22" font-weight="800">${clean}</text>
+  </svg>`;
+}
+function computeDisplay(item){
+  // Titre/desc localisés (si colonnes titre_en, description_en, etc.)
+  const ti = item[`titre_${LANG}`] || item[`title_${LANG}`] || item.titre || item.title || '—';
+  const de = item[`description_${LANG}`] || item.description || '';
+  // Prix : si base_price/prix_base donné → applique +10%, sinon utilise 'prix' tel quel
+  const base = parseNumber((item.base_price !== undefined && item.base_price !== null) ? item.base_price : item.prix_base);
+  const currency = (item.currency||'').trim() || DEFAULT_CURRENCY;
+  let priceNum = isNaN(base) ? parseNumber(item.prix||item.price) : base*(1+MARKUP);
+  let priceTxt = isNaN(priceNum) ? (item.prix||'') : fmtPrice(priceNum, currency);
+  // Tags
+  const tags = (item.tags||'').split(',').map(s=>s.trim()).filter(Boolean);
+  // Score trending
+  const pin = parseFloat(item.pin||0); const pop = parseFloat(item.popularity||0); const srch = parseFloat(item.searches||0);
+  const age = (()=>{
+    const d = Date.parse(item.added_at||item.addedAt||''); if(isNaN(d)) return 999;
+    return Math.max(0, Math.floor((Date.now()-d)/86400000));
+  })();
+  const score = 100*pin + (isFinite(pop)?pop:0) + 0.5*(isFinite(srch)?srch:0) + Math.max(0,180-age? (180-age):0);
+  return { ti, de, priceTxt, priceNum:isNaN(priceNum)?null:priceNum, currency, tags, score,
+           img:(item.image||'').trim(), pay:(item.payment_link||'').trim(), raw:item };
+}
+function cardHTML(d){
+  const msg = encodeURIComponent('Je veux: '+d.ti);
+  const wa  = `https://wa.me/${PHONE}?text=${msg}`;
+  const media = d.img ? `<div class="thumb"><img src="${d.img.replace(/"/g,'&quot;')}" alt="${d.ti.replace(/"/g,'&quot;')}" style="width:100%;height:100%;object-fit:cover"></div>`
+                      : `<div class="thumb">${placeholderSVG(d.ti)}</div>`;
+  const buy = d.raw.payment_link ? `<a class="btn" href="${d.raw.payment_link.replace(/"/g,'&quot;')}" target="_blank" rel="noopener">${t('BUY')}</a>` : '';
+  return `<div class="card">
+      ${media}
+      <div class="title">${d.ti}</div>
+      <div class="price">${d.priceTxt||''}</div>
+      <div class="muted">${d.de||''}</div>
+      <div class="actions">${buy}<a class="btn alt" href="${wa}" target="_blank" rel="noopener">${UI[LANG].WHATS}</a></div>
+    </div>`;
+}
+function miniHTML(d){
+  const media = d.img ? `<div class="thumb"><img src="${d.img.replace(/"/g,'&quot;')}" alt="${d.ti.replace(/"/g,'&quot;')}" style="width:100%;height:100%;object-fit:cover"></div>`
+                      : `<div class="thumb">${placeholderSVG(d.ti)}</div>`;
+  return `<div class="mini">
+      ${media}
+      <div class="title" style="font-size:14px">${d.ti}</div>
+      <div class="price" style="font-size:14px">${d.priceTxt||''}</div>
+    </div>`;
+}
+function buildTags(all){
+  const set = new Set(); all.forEach(p=>p.tags.forEach(t=>set.add(t)));
+  const box = document.getElementById('tagChips'); box.innerHTML = '';
+  const label = document.createElement('div'); label.className='muted'; label.textContent = UI[LANG].TAGS+':';
+  box.appendChild(label);
+  [...set].sort((a,b)=>a.localeCompare(b)).forEach(tag=>{
+    const el = document.createElement('span'); el.className='chip'; el.textContent=tag;
+    if(FILTER.tags.has(tag)) el.classList.add('active');
+    el.onclick=()=>{ FILTER.tags.has(tag)?FILTER.tags.delete(tag):FILTER.tags.add(tag); renderAll(); };
+    box.appendChild(el);
+  });
+}
+function searchNorm(s){ return (s||'').toString().normalize('NFD').replace(/\\p{Diacritic}/gu,'').toLowerCase(); }
+
+/* ==================== PIPELINE ==================== */
+let VIEW = []; // produits après computeDisplay
+function renderAll(){
+  setLangUI();
+  // Trending
+  const top = [...VIEW].sort((a,b)=> (b.raw.pin?1:0)-(a.raw.pin?1:0) || b.score-a.score).slice(0,8);
+  document.getElementById('trendingRow').innerHTML = top.map(miniHTML).join('');
+  // Tags
+  buildTags(VIEW);
+  // Filters
+  const q = searchNorm(FILTER.q);
+  const hasTag = FILTER.tags.size>0;
+  const min = FILTER.min, max = FILTER.max;
+  let list = VIEW.filter(p=>{
+    const text = searchNorm(p.ti+' '+p.de+' '+(p.tags||[]).join(' '));
+    if(q && !text.includes(q)) return false;
+    if(hasTag && !p.tags.some(t=>FILTER.tags.has(t))) return false;
+    if(min!=null && p.priceNum!=null && p.priceNum < min) return false;
+    if(max!=null && p.priceNum!=null && p.priceNum > max) return false;
+    return true;
+  });
+  // sort
+  switch(FILTER.sort){
+    case 'price_asc': list.sort((a,b)=>((a.priceNum!==undefined&&a.priceNum!==null)?a.priceNum:1e15) - ((b.priceNum!==undefined&&b.priceNum!==null)?b.priceNum:1e15)); break;
+    case 'price_desc': list.sort((a,b)=>((b.priceNum!==undefined&&b.priceNum!==null)?b.priceNum:-1) - ((a.priceNum!==undefined&&a.priceNum!==null)?a.priceNum:-1)); break;
+    case 'newest': list.sort((a,b)=> Date.parse(b.raw.added_at||'')-Date.parse(a.raw.added_at||'')); break;
+    case 'name': list.sort((a,b)=> a.ti.localeCompare(b.ti)); break;
+    default: list.sort((a,b)=> (b.raw.pin?1:0)-(a.raw.pin?1:0) || b.score-a.score);
+  }
+  const html = list.map(cardHTML).join('');
+    document.getElementById('catalogGrid').innerHTML = html || `<p class="muted">${t('EMPTY')}</p>`;
+  document.getElementById('resultCount').textContent = UI[LANG].RESULTS(list.length);
+}
+
+async function boot(){
+  try{
+    setLangUI();
+let rows;
+try{
+  rows = await loadCSV('catalog.csv');         // <- ton catalogue
+}catch(e){
+  console.warn('Erreur CSV, utilisation du catalogue interne.', e);
+  rows = STATIC_PRODUCTS;
+}
+if(!rows || !rows.length){
+  rows = STATIC_PRODUCTS;
+}
+    PRODUCTS = rows;
+    VIEW = PRODUCTS.map(computeDisplay);
+    // wire filters
+    document.getElementById('q').oninput = (e)=>{ FILTER.q = e.target.value; renderAll(); };
+    document.getElementById('minP').oninput = (e)=>{ const v=parseFloat(e.target.value.replace(',','.')); FILTER.min = isFinite(v)?v:null; renderAll(); };
+    document.getElementById('maxP').oninput = (e)=>{ const v=parseFloat(e.target.value.replace(',','.')); FILTER.max = isFinite(v)?v:null; renderAll(); };
+    document.getElementById('sort').onchange = (e)=>{ FILTER.sort = e.target.value; renderAll(); };
+    document.getElementById('clear').onclick = ()=>{ FILTER={q:'',tags:new Set(),min:null,max:null,sort:'trending'};
+      document.getElementById('q').value=''; document.getElementById('minP').value=''; document.getElementById('maxP').value=''; renderAll();
+    };
+    renderAll();
+  }catch(e){
+    document.getElementById('catalogGrid').innerHTML = `<p class="muted">${UI[LANG].CSV_NOT}</p>`;
+    console.error(e);
+  }
+}
+boot();
+</script>
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vrik en Vrak — Le vrik en vrak</title>
+  <meta name="description" content="Vrik en Vrak — Le vrik en vrak. Des trouvailles simples à découvrir, contacter en 1 clic (WhatsApp / Instagram / email).">
+  <style>
+    :root{
+      --bg:#ffffff;
+      --ink:#0F172A;      /* noir graphite */
+      --muted:#475569;    /* bleu-gris */
+      --line:#E5E7EB;     /* bordures douces */
+      --accent:#B2FF59;   /* acid green */
+    }
+    @media (prefers-color-scheme: dark){
+      :root{ --bg:#0B1220; --ink:#F8FAFC; --muted:#CBD5E1; --line:#1F2937; }
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial}
+    .wrap{max-width:980px;margin-inline:auto;padding:24px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px 0}
+    .brand{display:flex;align-items:center;gap:12px}
+    .brand svg{width:40px;height:40px}
+    .brand b{font-weight:800;letter-spacing:.6px}
+    .cta{display:flex;gap:10px;flex-wrap:wrap}
+    .btn{appearance:none;border:1px solid var(--ink);background:var(--ink);color:#fff;padding:10px 14px;border-radius:999px;font-weight:700;text-decoration:none}
+    .btn.alt{background:transparent;color:var(--ink)}
+    .btn.accent{background:var(--accent);color:#0F172A;border-color:var(--accent)}
+
+    .hero{display:grid;grid-template-columns:1.1fr .9fr;gap:26px;align-items:center;margin:26px 0 10px}
+    .hero h1{font-size:44px;line-height:1.15;margin:0 0 10px;letter-spacing:.5px}
+    .hero p{margin:0;color:var(--muted)}
+    .hero .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px}
+    @media (prefers-color-scheme: dark){ .hero .card{ background:#0F172A;border-color:#1F2937 } }
+
+    .pill{display:inline-block;padding:6px 10px;border-radius:999px;background:rgba(178,255,89,.18);border:1px dashed rgba(178,255,89,.9);font-size:12.5px;color:#14532D}
+
+    h2{font-size:22px;margin:0 0 12px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+    .tile{border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;gap:10px;align-items:center;background:#fff}
+    .tile .emo{font-size:22px}
+    .muted{color:var(--muted)}
+
+    .section{margin:28px 0}
+
+    .footer{margin:26px 0;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+    .social{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+    .chip{border:1px solid var(--line);border-radius:999px;padding:8px 12px;font-weight:600}
+
+    /* util */
+    .hide{display:none}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <!-- Monogramme V (concept A) en SVG inline -->
+        <svg viewBox="0 0 300 300" aria-hidden="true">
+          <!-- stray bits -->
+          <rect x="22" y="18" width="12" height="12" rx="3" fill="#E5D1B8"/>
+          <rect x="268" y="22" width="10" height="10" rx="3" fill="#6B7280"/>
+          <rect x="142" y="10" width="9" height="9" rx="2.5" fill="#6B7280"/>
+          <rect x="18" y="262" width="11" height="11" rx="3" fill="#6B7280"/>
+          <rect x="270" y="258" width="12" height="12" rx="3" fill="#E5D1B8"/>
+          <!-- V strokes (acid green) -->
+          <g fill="#B2FF59">
+            <rect x="58" y="42" width="14" height="14" rx="3"/>
+            <rect x="74" y="70" width="14" height="14" rx="3"/>
+            <rect x="88" y="98" width="14" height="14" rx="3"/>
+            <rect x="100" y="128" width="14" height="14" rx="3"/>
+            <rect x="110" y="158" width="14" height="14" rx="3"/>
+            <rect x="120" y="188" width="14" height="14" rx="3"/>
+            <rect x="130" y="218" width="14" height="14" rx="3"/>
+            <rect x="140" y="248" width="14" height="14" rx="3"/>
+            <rect x="238" y="42" width="14" height="14" rx="3"/>
+            <rect x="224" y="70" width="14" height="14" rx="3"/>
+            <rect x="210" y="98" width="14" height="14" rx="3"/>
+            <rect x="200" y="128" width="14" height="14" rx="3"/>
+            <rect x="190" y="158" width="14" height="14" rx="3"/>
+            <rect x="180" y="188" width="14" height="14" rx="3"/>
+            <rect x="170" y="218" width="14" height="14" rx="3"/>
+            <rect x="160" y="248" width="14" height="14" rx="3"/>
+            <rect x="150" y="254" width="20" height="20" rx="5"/>
+          </g>
+        </svg>
+        <b>VRIK EN VRAK</b>
+      </div>
+      <nav class="cta">
+        <a class="btn accent" href="https://wa.me/262639762209" target="_blank" rel="noopener">WhatsApp</a>
+        <a class="btn alt" href="mailto:vrikenvrak@gmail.com">Email</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div>
+        <span class="pill">Le vrik en vrak</span>
+        <h1>Des trucs cools, simples, <br>et faciles à trouver.</h1>
+        <p class="muted">On rassemble des pépites et bons plans. Tu regardes, tu cliques, tu nous écris. Aussi simple que ça.</p>
+        <div class="cta" style="margin-top:12px">
+          <a class="btn accent" href="https://wa.me/262639762209" target="_blank" rel="noopener">Écrire sur WhatsApp</a>
+          <a class="btn alt" href="boutique">Voir le catalogue</a>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Ce que tu trouves ici</h2>
+        <div class="grid">
+          <div class="tile"><div class="emo">🔎</div><div><b>Découvrir</b><div class="muted">Sélections courtes, pas de blabla.</div></div></div>
+          <div class="tile"><div class="emo">⚡</div><div><b>Simple</b><div class="muted">1 clic = on te répond.</div></div></div>
+          <div class="tile"><div class="emo">🎁</div><div><b>Des idées</b><div class="muted">Cadeaux, gadgets, looks.</div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="maintenant">
+      <h2>En ce moment</h2>
+      <div class="grid">
+        <div class="tile"><div class="emo">🧢</div><div><b>Cap & tote</b><div class="muted">basics qui claquent</div></div></div>
+        <div class="tile"><div class="emo">📱</div><div><b>Gadgets</b><div class="muted">petits prix, maxi fun</div></div></div>
+        <div class="tile"><div class="emo">🎧</div><div><b>Son</b><div class="muted">écoute sans prise de tête</div></div></div>
+        <div class="tile"><div class="emo">🕶️</div><div><b>Style</b><div class="muted">lunettes & petits bijoux</div></div></div>
+        <div class="tile"><div class="emo">🧩</div><div><b>Décos</b><div class="muted">posters & stickers</div></div></div>
+        <div class="tile"><div class="emo">💡</div><div><b>Astuces</b><div class="muted">apps & hacks utiles</div></div></div>
+      </div>
+    </section>
+
+    <section class="section" id="contact">
+      <h2>Contact rapide</h2>
+      <p class="muted">Écris‑nous directement :</p>
+      <div class="social">
+        <a class="chip" href="https://wa.me/262639762209" target="_blank" rel="noopener">WhatsApp</a>
+        <a class="chip" href="mailto:vrikenvrak@gmail.com">Email</a>
+      </div>
+      <p class="muted" style="margin-top:8px">Instagram & TikTok arrivent bientôt 👀</p>
+    </section>
+
+    <div class="footer">© Vrik en Vrak — Tout est là, il faut juste savoir où chercher.</div>
+  </div>
+</body>
+</html>
